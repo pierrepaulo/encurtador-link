@@ -8,6 +8,7 @@ import { createUrlRoutes } from './routes/url.routes';
 import { createRedirectRoutes } from './routes/redirect.routes';
 import { errorHandler } from './middlewares/error-handler';
 import { rateLimiter } from './middlewares/rate-limiter';
+import { setupSwagger } from './config/swagger';
 
 export function createApp(repository: IUrlRepository): Application {
   const app = express();
@@ -22,14 +23,19 @@ export function createApp(repository: IUrlRepository): Application {
   const urlService = new UrlService(repository);
   const urlController = new UrlController(urlService);
 
-  // Rotas
-  app.use('/api/urls', createUrlRoutes(urlController));
-  app.use('/', createRedirectRoutes(urlController));
+  // Swagger docs (antes das rotas genéricas)
+  setupSwagger(app);
 
   // Health check
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  // Rotas
+  app.use('/api/urls', createUrlRoutes(urlController));
+
+  // Redirect (deve ser a última rota, pois /:shortCode captura tudo)
+  app.use('/', createRedirectRoutes(urlController));
 
   // Error handler (deve ser o último middleware)
   app.use(errorHandler);
