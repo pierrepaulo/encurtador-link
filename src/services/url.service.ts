@@ -10,6 +10,7 @@ import {
 } from '../types/url.types';
 import { generateShortCode } from '../utils/code-generator';
 import { validateUrl, validateAlias, validateExpiresAt } from '../utils/validators';
+import { formatDateBR } from '../utils/date-formatter';
 import { env } from '../config/env';
 
 export class UrlService {
@@ -51,8 +52,8 @@ export class UrlService {
     return {
       shortCode: url.shortCode,
       shortUrl: `${env.baseUrl}/${url.shortCode}`,
-      expiresAt: url.expiresAt,
-      createdAt: url.createdAt
+      expiresAt: formatDateBR(url.expiresAt),
+      createdAt: formatDateBR(url.createdAt)!
     };
   }
 
@@ -74,10 +75,8 @@ export class UrlService {
       throw new GoneError('URL has expired');
     }
 
-    // Incrementar cliques (fire and forget)
-    this.urlRepository.incrementClicks(shortCode).catch(() => {
-      // Log error silently in production
-    });
+    // Incrementar cliques
+    await this.urlRepository.incrementClicks(shortCode);
 
     return url.originalUrl;
   }
@@ -89,9 +88,9 @@ export class UrlService {
       originalUrl: url.originalUrl,
       shortCode: url.shortCode,
       clicks: url.clicks,
-      lastClickAt: url.lastClickAt,
-      expiresAt: url.expiresAt,
-      createdAt: url.createdAt
+      lastClickAt: formatDateBR(url.lastClickAt),
+      expiresAt: formatDateBR(url.expiresAt),
+      createdAt: formatDateBR(url.createdAt)!
     };
   }
 

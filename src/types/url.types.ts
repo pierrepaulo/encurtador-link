@@ -9,17 +9,17 @@ export interface CreateUrlDto {
 export interface CreateUrlResponseDto {
   shortCode: string;
   shortUrl: string;
-  expiresAt: Date | null;
-  createdAt: Date;
+  expiresAt: string | null;
+  createdAt: string;
 }
 
 export interface UrlStatsDto {
   originalUrl: string;
   shortCode: string;
   clicks: number;
-  lastClickAt: Date | null;
-  expiresAt: Date | null;
-  createdAt: Date;
+  lastClickAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
 }
 
 // Entidade do domínio
